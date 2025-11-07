@@ -1,0 +1,4 @@
+<aside>
+    <a class="menu-item {{ app.request.get('_route') == 'app_landing_page' ? 'active' : '' }}" href="{{ path('app_landing_page') }}">Home</a>
+    <a class="menu-item {{ app.request.get('_route') == 'app_appointment' ? 'active' : '' }}" href="{{ path('app_appointment') }}">Menüpunkt 1</a>
+</aside>

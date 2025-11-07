@@ -1,0 +1,40 @@
+version: "3.8"
+
+
+services:
+
+
+  mysql:
+
+
+    image: mysql:8.0.32
+
+
+    command: --default-authentication-plugin=mysql_native_password
+
+
+    restart: always
+
+
+    environment:
+
+
+      MYSQL_ROOT_PASSWORD: root
+
+
+    ports:
+
+
+      - 3308:3306
+
+
+  adminer:
+
+
+    image: adminer
+
+
+    restart: always
+
+
+    network_mode: host

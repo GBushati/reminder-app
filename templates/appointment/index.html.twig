@@ -1,0 +1,208 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Appointments{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .card { background: var(--panel); border: 1px solid var(--border); padding: 12px; }
+    .form-row { display: grid; grid-template-columns: 100px 140px 100px 200px 80px 150px auto; align-items: center; gap: 2px;}
+    .form-row label { font-weight: 600; font-size: 12px; color: #5a5a5a; margin-left:16px}
+    input[type="date"], select { padding: 6px 8px; border: 1px solid var(--border); background: var(--white); }
+    input[type="text"], select { padding: 6px 8px; border: 1px solid var(--border); background: var(--white); }
+    .save { font-weight: 700; margin-left: 10px; background: transparent; border: none; color: #2a5499; cursor: pointer; }
+    .table { margin-top: 14px; background: var(--white); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { background: var(--panel); text-align: left; color: #555; }
+    td.actions a { color: #2a5499; text-decoration: none; margin-right: 12px; }
+
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+        background-color: var(--white);
+        margin: 10% auto;
+        padding: 20px;
+        border: 1px solid var(--border);
+        width: 500px;
+        max-width: 90%;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .close {
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        color: var(--muted);
+    }
+    .close:hover {
+        color: var(--text);
+    }
+    .modal-form-row {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 10px;
+        margin-bottom: 15px;
+        align-items: center;
+    }
+    .modal-buttons {
+        text-align: right;
+        margin-top: 20px;
+    }
+    .modal-buttons button {
+        margin-left: 10px;
+        padding: 8px 16px;
+        border: 1px solid var(--border);
+        cursor: pointer;
+    }
+    .btn-primary {
+        background: #2a5499;
+        color: white;
+        border-color: #2a5499;
+    }
+    .btn-secondary {
+        background: var(--panel);
+        color: var(--text);
+    }
+
+    @media (max-width: 860px) {
+      .form-row { grid-template-columns: 1fr; }
+      .save { margin-left: 0; }
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="card">
+  {{ form_start(form) }}
+    <div class="form-row">
+      <label>Datum (TT/MM)</label>
+      {{ form_widget(form.date) }}
+
+      <label>Bezeichnung</label>
+      {{ form_widget(form.description) }}
+
+      <label>Erinnerung</label>
+      {{ form_widget(form.reminderTime) }}
+
+      {{ form_widget(form.save, {'attr': {'class': 'save'}}) }}
+    </div>
+  {{ form_end(form) }}
+</div>
+
+<div class="table">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:120px;">Datum</th>
+        <th >Bezeichnung</th>
+        <th style="width:160px;">Erinnerung</th>
+        <th style="width:160px;">Aktion</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for appointment in appointments %}
+      <tr data-id="{{ appointment.id }}">
+        <td>{{ appointment.date|date('d.m') }}</td>
+        <td>{{ appointment.description }}</td>
+        <td>
+        {% set reminderLabels = {
+            '1w': '1 Woche',
+            '2w': '2 Wochen',
+            '2d': '2 Tage'
+        } %}
+        {{ reminderLabels[appointment.reminderTime]|default(appointment.reminderTime) }}
+        </td>
+        <td class="actions">
+          <a href="#" class="edit-btn" data-id="{{ appointment.id }}">bearbeiten</a>
+          <a href="#" class="delete-btn" data-id="{{ appointment.id }}">löschen</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Termin bearbeiten</h3>
+            <span class="close">&times;</span>
+        </div>
+        <form id="editForm">
+            <div class="modal-form-row">
+                <label>Datum:</label>
+                <input type="date" id="editDate" name="date" required>
+            </div>
+            <div class="modal-form-row">
+                <label>Bezeichnung:</label>
+                <input type="text" id="editDescription" name="description" required>
+            </div>
+            <div class="modal-form-row">
+                <label>Erinnerung:</label>
+                <select id="editReminderTime" name="reminderTime">
+                    <option value="">- bitte auswählen -</option>
+                    <option value="1w">1 Woche</option>
+                    <option value="2w">2 Wochen</option>
+                    <option value="2d">2 Tage</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-secondary" id="cancelEdit">Abbrechen</button>
+                <button type="submit" class="btn-primary">Speichern</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Termin bearbeiten</h3>
+            <span class="close">&times;</span>
+        </div>
+        <form id="editForm">
+            <div class="modal-form-row">
+                <label>Datum:</label>
+                <input type="date" id="editDate" name="date" required>
+            </div>
+            <div class="modal-form-row">
+                <label>Bezeichnung:</label>
+                <input type="text" id="editDescription" name="description" required>
+            </div>
+            <div class="modal-form-row">
+                <label>Erinnerung:</label>
+                <select id="editReminderTime" name="reminderTime">
+                    <option value="">– bitte auswählen –</option>
+                    <option value="1w">1 Woche</option>
+                    <option value="2w">2 Wochen</option>
+                    <option value="2d">2 Tage</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-secondary" id="cancelEdit">Abbrechen</button>
+                <button type="submit" class="btn-primary">Speichern</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block javascripts %}
+<script src="{{ asset('js/handle-appointments.js') }}"></script>
+{% endblock %}
+
+{% endblock %}
